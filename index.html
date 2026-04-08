@@ -1049,7 +1049,7 @@ const CAC=({onNext,onBack})=>{
     <section style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
       <div className="strip">The Framework</div>
       <h2 className="d2">You just practised this.</h2>
-      <p className="body-lg" style={{marginBottom:'1.75rem',maxWidth:'52ch'}}>Every decision in Round 3 followed a three-step pattern. It already has a name — and it is being built into how UQBS designs assessments.</p>
+      <p className="body-lg" style={{marginBottom:'1.75rem',maxWidth:'52ch'}}>Every decision in Round 3 followed a three-step pattern. It already has a name.</p>
       {steps.map((s,i)=>(
         <div key={i} className="cac-block" style={{background:s.colBg,borderColor:s.colBdr}}>
           <div style={{width:42,height:42,flexShrink:0,background:s.col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',fontWeight:700,color:'#fff',fontFamily:T.display,letterSpacing:'-.01em'}}>{s.ltr}</div>
@@ -1060,7 +1060,7 @@ const CAC=({onNext,onBack})=>{
         </div>
       ))}
       <div style={{background:T.iceLight,border:`1px solid ${T.iceBorder}`,padding:'1.25rem 1.375rem',margin:'1rem 0 1.75rem'}}>
-        <p style={{fontSize:'.9rem',color:T.body,lineHeight:1.65}}><strong style={{color:T.iceDark,fontFamily:T.display,letterSpacing:'-.01em'}}>This is the CAC Co-intelligence Framework</strong> — the backbone of AI-integrated assessment redesign across UQBS. Already embedded in BISM1201.</p>
+        <p style={{fontSize:'.9rem',color:T.body,lineHeight:1.65}}><strong style={{color:T.iceDark,fontFamily:T.display,letterSpacing:'-.01em'}}>This is the CAC Co-intelligence Framework</strong> — ensuring AI engagement amplifies critical thinking rather than replacing it.</p>
       </div>
       <NavRow onBack={onBack} onNext={onNext} nextLabel="View My Results"/>
     </section>
