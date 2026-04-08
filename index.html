@@ -970,7 +970,7 @@ const Landing=({onStart})=>{
   const rounds=[
     {num:'01',title:'Conceptual Foundations',sub:'Five questions · 10 pts each',total:'50 pts max',color:T.navy},
     {num:'02',title:'Critical Evaluation',sub:'Three scenarios · 20 pts each',total:'60 pts max',color:T.iceDark},
-    {num:'03',title:'Professional Judgment',sub:'Five cases · up to 30 pts',total:'140 pts max',color:T.navyMuted}
+    {num:'03',title:'Professional Judgment',sub:'Five cases · up to 30 pts',total:'150 pts max',color:T.navyMuted}
   ];
   return(
     <div>
@@ -1001,7 +1001,7 @@ const Landing=({onStart})=>{
           </div>
         </div>
         <div className="fup meta-strip">
-          {[{v:String(MAXSCORE),l:'Points Total'},{v:'15-20',l:'Minutes'},{v:'2026',l:'Session'}].map((m,i)=>(
+          {[{v:String(MAXSCORE),l:'Points Total'},{v:'15-20',l:'Minutes'},{v:'Medium',l:'Difficulty'}].map((m,i)=>(
             <div key={i} className="meta-cell"><span className="meta-val">{m.v}</span><span className="meta-lbl">{m.l}</span></div>
           ))}
         </div>
