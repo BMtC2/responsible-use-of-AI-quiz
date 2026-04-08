@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsible Use of AI · UQBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --navy:#0B1D35;--navy-mid:#14284A;--navy-muted:#2A4260;
+  --navy-light:#E8EFF7;--navy-border:#C0CFDF;
+  --ice:#4E8CB5;--ice-dark:#255E88;
+  --ice-light:#EAF3FA;--ice-border:#B4D5EC;
+  --elec:#00B4CE;--elec-dark:#006478;
+  --elec-light:#DFF6FA;--elec-border:#8ECFDC;
+  --surface:#F4F7FB;--surface-mid:#EBF0F7;
+  --text-head:#0B1D35;--text-body:#344C68;--text-muted:#637A95;--text-faint:#9DB0C4;
+  --border:#CED8E4;--border-light:#E4ECF4;
+  --ok:#1A5C36;--ok-bg:#E8F4EE;--ok-bdr:#A8D4B8;
+  --err:#7A2828;--err-bg:#F6EEEE;--err-bdr:#DCA8A8;
+  --warn:#7A4F1A;--warn-bg:#FDF3E3;--warn-bdr:#E8C98A;
+  --fn-sans:'Inter Tight',system-ui,sans-serif;
+  --fn-display:'Sora',sans-serif;
+}
+body{
+  background:#fff;color:var(--text-body);
+  font-family:var(--fn-sans);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;font-size:15px;line-height:1.65;
+}
+#pb{
+  position:fixed;top:0;left:0;height:2px;
+  background:linear-gradient(90deg,var(--ice-dark),var(--elec));
+  transition:width .55s cubic-bezier(.4,0,.2,1);z-index:999;
+}
+@keyframes hin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hin2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes vp{0%,100%{opacity:.06}50%{opacity:.14}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideOutRight{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(48px)}}
+@keyframes slideOutLeft{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-48px)}}
+.slide-in-fwd{animation:slideInRight .28s cubic-bezier(.25,.46,.45,.94) both}
+.slide-in-back{animation:slideInLeft  .28s cubic-bezier(.25,.46,.45,.94) both}
+.slide-out-fwd{animation:slideOutLeft  .18s cubic-bezier(.55,0,1,.45) both}
+.slide-out-back{animation:slideOutRight .18s cubic-bezier(.55,0,1,.45) both}
+.ha{animation:hin .72s cubic-bezier(.16,1,.3,1) both}
+.ha2{animation:hin2 .72s .14s cubic-bezier(.16,1,.3,1) both}
+.ha3{animation:hin2 .72s .26s cubic-bezier(.16,1,.3,1) both}
+.ha4{animation:hin2 .72s .38s cubic-bezier(.16,1,.3,1) both}
+.fup{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.fup.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .ha,.ha2,.ha3,.ha4,.slide-in-fwd,.slide-in-back{animation:none;opacity:1;transform:none}
+  .fup{opacity:1;transform:none;transition:none}
+}
+.hud{
+  position:sticky;top:0;left:0;right:0;z-index:50;
+  height:48px;background:rgba(11,29,53,.97);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+@media(max-width:767px){.hud{height:44px}}
+.hud-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  height:100%;padding:0 1.5rem;max-width:64rem;margin:0 auto;
+}
+.hud-label{
+  font-size:9.5px;font-weight:600;font-family:var(--fn-sans);
+  letter-spacing:.13em;text-transform:uppercase;
+  color:rgba(255,255,255,.35);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%;
+}
+.hud-score-wrap{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.hud-score-label{font-size:9px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.2)}
+.hud-score-val{font-size:1.075rem;font-weight:700;font-family:var(--fn-display);color:var(--elec);min-width:2rem;text-align:right;font-variant-numeric:tabular-nums}
+.hud-score-val.bump{animation:bump .38s ease both}
+.eyebrow{font-size:9.5px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.15em;text-transform:uppercase;color:var(--elec)}
+.eyebrow--muted{color:var(--text-muted)}
+.eyebrow--on-dark{color:rgba(0,180,206,.78)}
+.strip{font-size:9.5px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ice-dark);background:var(--ice-light);border:1px solid var(--ice-border);padding:.45rem 1rem;margin-bottom:1.75rem;display:inline-block}
+.d1{font-family:var(--fn-display);font-size:clamp(1.875rem,5vw,3.125rem);font-weight:800;color:var(--text-head);letter-spacing:-.03em;line-height:1.08;margin-bottom:1rem}
+.d1--hero{font-size:clamp(2.25rem,5.5vw,3.5rem);color:#fff}
+.d2{font-family:var(--fn-display);font-size:1.3rem;font-weight:700;color:var(--text-head);letter-spacing:-.02em;line-height:1.25;margin-bottom:.75rem}
+@media(max-width:767px){.d2{font-size:1.175rem}}
+.body-lg{font-size:.9375rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.body-sm{font-size:.8125rem;font-weight:500;color:var(--text-muted);line-height:1.65}
+
+/* ── Buttons ── */
+.nav-btns{display:flex;gap:0;margin-top:1.5rem;border:1px solid var(--border)}
+.btn-back-sq{
+  display:flex;align-items:center;justify-content:center;
+  width:56px;height:56px;flex-shrink:0;
+  background:#fff;border:none;border-right:1px solid var(--border);
+  cursor:pointer;transition:background .15s ease;
+}
+.btn-back-sq:hover{background:var(--surface)}
+.btn-back-sq:active{background:var(--surface-mid)}
+.btn-back-sq:focus-visible{outline:2px solid var(--elec);outline-offset:-2px;z-index:1}
+.btn-fwd{
+  display:flex;align-items:center;flex:1;height:56px;
+  background:var(--navy);border:none;cursor:pointer;
+  transition:background .18s ease;overflow:hidden;
+}
+.btn-fwd:hover:not(:disabled){background:var(--navy-mid)}
+.btn-fwd:active:not(:disabled){background:var(--navy)}
+.btn-fwd:disabled{opacity:.28;cursor:not-allowed}
+.btn-fwd:focus-visible{outline:2px solid var(--elec);outline-offset:-2px}
+.btn-fwd__label{flex:1;padding:0 1.375rem;font-family:var(--fn-sans);font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-fwd__arrow{width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border-left:1px solid rgba(255,255,255,.1);transition:background .15s ease}
+.btn-fwd:hover:not(:disabled) .btn-fwd__arrow{background:rgba(255,255,255,.12)}
+.btn-fwd--accent{background:var(--ice-dark)}
+.btn-fwd--accent:hover:not(:disabled){background:var(--ice)}
+.btn-fwd--ghost{background:#fff;border:1px solid var(--border)}
+.btn-fwd--ghost .btn-fwd__label{color:var(--text-muted)}
+.btn-fwd--ghost .btn-fwd__arrow{background:transparent;border-left:1px solid var(--border)}
+.btn-fwd--ghost:hover:not(:disabled){background:var(--surface)}
+.nav-btns--solo{border:1px solid var(--navy)}
+.nav-btns--solo .btn-fwd{width:100%}
+
+/* ── Seg track ── */
+.seg-track{display:flex;gap:3px;align-items:center;margin-bottom:1.75rem}
+.seg-node{height:3px;flex:1;cursor:pointer;transition:background .22s ease,transform .15s ease;position:relative}
+.seg-node::before{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.seg-node:hover{transform:scaleY(2.5);transform-origin:center}
+.q-slide{will-change:transform,opacity}
+
+/* ── Option buttons ── */
+.opt-btn{
+  display:flex;align-items:flex-start;gap:.875rem;
+  width:100%;padding:.9rem 1.125rem;
+  text-align:left;background:#fff;
+  border:1px solid var(--border-light);
+  font-family:var(--fn-sans);font-size:.9rem;
+  color:var(--text-body);cursor:pointer;
+  transition:border-color .12s ease,background .12s ease,transform .1s ease;
+  line-height:1.65;
+}
+.opt-btn:hover:not(:disabled){border-color:var(--ice-border);background:var(--ice-light);transform:translateX(2px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.opt-btn.state-s{border-color:var(--ice);background:var(--ice-light)}
+.opt-btn.state-c{border-color:var(--ok-bdr);background:var(--ok-bg)}
+.opt-btn.state-w{border-color:var(--err-bdr);background:var(--err-bg)}
+.opt-btn.state-d{border-color:var(--border-light);background:var(--surface);opacity:.3}
+.lbadge{width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--fn-sans);font-size:10.5px;font-weight:700;border:1px solid var(--border);color:var(--text-muted);transition:background .12s ease,color .12s ease,border-color .12s ease;margin-top:1px}
+.lbadge.s{background:var(--ice-dark);color:#fff;border-color:var(--ice-dark)}
+.lbadge.c{background:var(--ok);color:#fff;border-color:var(--ok)}
+.lbadge.w{background:var(--err);color:#fff;border-color:var(--err)}
+.lbadge.d{border-color:var(--border-light);color:var(--text-faint)}
+.fb-ok{background:var(--ok-bg);border:1px solid var(--ok-bdr);padding:1.125rem 1.25rem}
+.fb-err{background:var(--err-bg);border:1px solid var(--err-bdr);padding:1.125rem 1.25rem}
+.fb-title{font-size:.9375rem;font-weight:700;margin-bottom:.5rem;font-family:var(--fn-display);letter-spacing:-.01em}
+
+/* ── Scenario choice buttons ── */
+.sc-row{display:flex;gap:.5rem;margin-bottom:1rem}
+@media(min-width:600px){.sc-row{gap:.75rem}}
+.sc-btn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:.35rem;padding:1rem .5rem;
+  border:1px solid var(--border-light);background:#fff;
+  font-family:var(--fn-sans);cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,opacity .15s ease;
+  min-height:80px;
+  position:relative;
+}
+.sc-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 16px rgba(11,29,53,.08)}
+.sc-btn:disabled{cursor:default}
+.sc-btn:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+
+/* ── Scenario result panel ── */
+.sc-result-panel{
+  border:1px solid var(--border-light);
+  overflow:hidden;
+  animation:hin2 .3s ease both;
+  margin-bottom:.875rem;
+}
+/* Top bar: "You answered correctly / incorrectly" */
+.sc-result-answer-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.75rem 1.25rem;
+}
+/* Behaviour verdict label strip */
+.sc-verdict-strip{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.625rem 1.25rem;
+  border-top:1px solid rgba(0,0,0,.06);
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+/* Reasons list */
+.sc-reasons{padding:1.125rem 1.25rem;display:flex;flex-direction:column;gap:.625rem}
+
+/* ── Poll ── */
+.poll-btn{display:flex;align-items:center;gap:.875rem;width:100%;padding:.875rem 1.125rem;background:#fff;border:1px solid var(--border-light);font-family:var(--fn-sans);font-size:.9rem;color:var(--text-body);cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease}
+.poll-btn:hover{border-color:var(--border);background:var(--surface)}
+.poll-btn:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.poll-btn.active{border-color:var(--ice);background:var(--ice-light)}
+.cac-block{display:flex;gap:1.125rem;padding:1.25rem;border:1px solid var(--border-light);margin-bottom:.625rem;background:#fff}
+.bd-row{display:flex;align-items:center;justify-content:space-between;padding:.875rem 0;border-bottom:1px solid var(--border-light)}
+.bd-row:last-child{border-bottom:none}
+.takeaway-item{display:flex;gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--border-light)}
+.takeaway-item:last-child{border-bottom:none}
+.agrid{display:grid;grid-template-columns:1fr;gap:.5rem}
+@media(min-width:560px){.agrid{grid-template-columns:1fr 1fr}}
+.meta-strip{display:flex;background:var(--surface);border:1px solid var(--border-light);margin-bottom:2rem}
+.meta-cell{flex:1;padding:1.125rem 1rem;text-align:center;border-right:1px solid var(--border-light)}
+.meta-cell:last-child{border-right:none}
+.meta-val{font-family:var(--fn-display);font-size:1.5rem;font-weight:800;color:var(--text-head);display:block;margin-bottom:.2rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.meta-lbl{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);font-family:var(--fn-sans)}
+.round-item{display:flex;align-items:center;gap:1rem;padding:1.125rem 1.25rem;border-bottom:1px solid var(--border-light)}
+.round-item:last-child{border-bottom:none}
+.round-num{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--fn-display);font-size:12px;font-weight:700;color:#fff}
+.ai-insight{background:var(--ice-light);border:1px solid var(--ice-border);padding:1.25rem 1.375rem;margin-top:.875rem;animation:hin2 .3s ease both}
+.ai-insight-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ice-dark);margin-bottom:.625rem;display:flex;align-items:center;gap:.5rem;font-family:var(--fn-sans)}
+.ai-insight-q{font-size:.9375rem;font-weight:700;font-family:var(--fn-display);color:var(--text-head);margin-bottom:.75rem;line-height:1.4;letter-spacing:-.01em}
+.ai-insight-body{font-size:.875rem;font-weight:400;color:var(--navy-muted);line-height:1.65}
+.ai-insight-body strong{color:var(--text-head);font-weight:700}
+.poll-callout{background:var(--ice-light);border:1px solid var(--ice-border);padding:1.125rem 1.375rem;margin-bottom:1.5rem;animation:hin2 .4s ease both}
+.poll-callout-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ice-dark);margin-bottom:.5rem;display:block;font-family:var(--fn-sans)}
+.poll-callout-text{font-size:.9rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.result-top{display:flex;gap:1px;background:var(--border-light);margin-bottom:2rem}
+.result-top>div{background:#fff}
+.result-arc-col{padding:1.75rem 1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.result-level-col{padding:1.75rem 1.5rem;flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5rem}
+.radar-section{background:#fff;border:1px solid var(--border-light);margin-bottom:2rem;padding:1.5rem}
+.radar-canvas-wrap{max-width:440px;margin:0 auto 1.5rem;position:relative}
+.rec-item{display:flex;gap:.75rem;padding:.875rem 0;border-bottom:1px solid var(--border-light)}
+.rec-item:last-child{border-bottom:none}
+.rec-dot{width:8px;height:8px;flex-shrink:0;margin-top:5px}
+.rec-label{font-size:.875rem;font-weight:700;color:var(--text-head);margin-bottom:.2rem;font-family:var(--fn-display);letter-spacing:-.01em}
+.rec-body{font-size:.8125rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#060F1E 0%,#0B2242 48%,#091B38 100%);padding:4rem 1.5rem 3rem}
+@media(max-width:767px){.hero{padding:2.75rem 1.25rem 2.25rem}}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.03) 1px,transparent 0);background-size:28px 28px;pointer-events:none}
+.hero::after{content:'';position:absolute;top:-120px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(78,140,181,.1) 0%,transparent 60%);pointer-events:none;animation:vp 6s ease-in-out infinite}
+.hero-inner{display:flex;align-items:center;gap:3rem;flex-wrap:wrap;max-width:64rem;margin:0 auto;position:relative;z-index:1}
+@media(min-width:768px){.hero-inner{flex-wrap:nowrap;gap:4.5rem}}
+.section-deep{position:relative;overflow:hidden;background:linear-gradient(160deg,#060F1E 0%,#0B2242 48%,#091B38 100%)}
+.section-deep::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.025) 1px,transparent 0);background-size:24px 24px;pointer-events:none}
+.section-deep::after{content:'';position:absolute;bottom:-100px;left:-60px;width:420px;height:420px;background:radial-gradient(circle,rgba(0,180,206,.06) 0%,transparent 65%);pointer-events:none;animation:vp 7s ease-in-out infinite}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border)}
+:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="pb" style="width:0%"></div>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+const T={
+  navy:'#0B1D35',navyMid:'#14284A',navyMuted:'#2A4260',
+  navyLight:'#E8EFF7',navyBorder:'#C0CFDF',
+  ice:'#4E8CB5',iceDark:'#255E88',
+  iceLight:'#EAF3FA',iceBorder:'#B4D5EC',
+  elec:'#00B4CE',elecDark:'#006478',
+  elecLight:'#DFF6FA',elecBorder:'#8ECFDC',
+  surface:'#F4F7FB',surfaceMid:'#EBF0F7',
+  head:'#0B1D35',body:'#344C68',muted:'#637A95',faint:'#9DB0C4',
+  border:'#CED8E4',borderL:'#E4ECF4',
+  ok:'#1A5C36',okBg:'#E8F4EE',okBdr:'#A8D4B8',
+  err:'#7A2828',errBg:'#F6EEEE',errBdr:'#DCA8A8',
+  warn:'#7A4F1A',warnBg:'#FDF3E3',warnBdr:'#E8C98A',
+  sans:"'Inter Tight',system-ui,sans-serif",
+  display:"'Sora',sans-serif",
+};
+
+const TERMS=[
+  {q:"Which term describes systems that improve autonomously from data — without being explicitly reprogrammed?",
+   opts:["Artificial Intelligence","Machine Learning","Deep Learning","Generative AI"],ans:1,
+   ex:"Machine Learning is the subfield of AI where algorithms learn from data without explicit reprogramming. Deep Learning and Generative AI are nested subsets within it.",
+   aiQ:{q:"A student submits an AI-generated financial analysis they cannot explain when questioned. Which ML concept has the student failed to develop — and why does this matter for employability?",
+        body:"The student has bypassed <strong>model interpretability</strong> — the ability to explain why a model produces a given output. Employers increasingly value graduates who can interrogate AI outputs, not merely produce them."}},
+  {q:"Which term describes AI that creates new text, images, or code by learning statistical patterns from training data?",
+   opts:["Deep Learning","Large Language Models","Generative AI","Reinforcement Learning"],ans:2,
+   ex:"Generative AI creates new outputs based on patterns in training corpora. LLMs are one specialised type focused on language generation.",
+   aiQ:{q:"A lecturer asks students to use GenAI to draft a strategy, then critically evaluate it. What pedagogical principle does this embody?",
+        body:"This embodies <strong>metacognitive scaffolding</strong> — using AI output as a thinking stimulus. The rubric must reward quality of critical evaluation, not AI output quality."}},
+  {q:"Which term describes models trained on vast text corpora to generate human-like language responses?",
+   opts:["Large Language Models","Neural Networks","Generative AI","NLP Systems"],ans:0,
+   ex:"LLMs (e.g. GPT-4, Claude) predict probable next tokens based on training data. They generate statistically plausible language — they do not comprehend it.",
+   aiQ:{q:"A student argues that passing plagiarism detection proves their AI-assisted submission is honest. What does this reveal?",
+        body:"Plagiarism tools detect copied text, not novel AI-generated sequences. The response must shift to <strong>design-based integrity</strong> — assessments that structurally require judgment AI cannot replicate."}},
+  {q:"Which term describes systems that use layered neural architectures to find patterns in complex, unstructured data?",
+   opts:["Machine Learning","Deep Learning","Artificial Intelligence","Bayesian Networks"],ans:1,
+   ex:"Deep Learning's multi-layered architecture enables processing of unstructured data and underlies nearly all contemporary AI breakthroughs.",
+   aiQ:{q:"Deep Learning models are often called 'black boxes.' What are the implications for high-stakes business decisions?",
+        body:"Black-box models create <strong>accountability gaps</strong>. Responsibility cannot be delegated to a model that cannot explain itself."}},
+  {q:"Which term describes the broad discipline of building machines that can perform tasks typically requiring human intelligence?",
+   opts:["Machine Learning","Automation","Deep Learning","Artificial Intelligence"],ans:3,
+   ex:"AI is the umbrella field. ML, DL, and GenAI are nested subsets — each progressively more specialised.",
+   aiQ:{q:"'AI will replace human judgment' vs 'AI augments human capability.' Which framing better prepares graduates?",
+        body:"The augmentation framing is more empirically supported for <strong>non-routine cognitive tasks</strong>. Labour market research shows AI displaces routine tasks while increasing demand for judgment-intensive work."}}
+];
+
+const ERRORS=[
+  {q:"A consultant uses AI to find academic references for a client report. The tool returns a 2024 paper with full citation details — but the paper does not exist in any database. What type of AI error does this represent?",
+   opts:["Bias","Hallucination","Inaccuracy","Overgeneralisation"],ans:1,
+   ex:"Hallucination: AI fabricates plausible outputs by generating statistically probable tokens — not verified facts.",
+   aiQ:{q:"An academic publishes a paper citing three AI-hallucinated sources that reviewers missed. What does this reveal?",body:"This reveals a <strong>distributed accountability gap</strong>. The speed advantage of AI-assisted research creates systemic pressure that can erode the rigour it is meant to augment."}},
+  {q:"An AI recruitment tool consistently scores applicants from certain postcodes lower, reflecting historical hiring patterns. What type of AI error is being demonstrated?",
+   opts:["Inaccuracy","Out of Date","Overgeneralisation","Bias"],ans:3,
+   ex:"Bias: AI reflects and amplifies inequities embedded in training data. Historical discrimination is reproduced as if it were objective criteria.",
+   aiQ:{q:"A business school uses AI to predict student success at admission based on historical data. What are the equity implications?",body:"Historical performance data encodes <strong>structural access inequities</strong>. Responsible deployment requires bias audits, human review, and transparent disclosure."}},
+  {q:"A student researching monetary policy receives an AI response stating the RBA cash rate is 0.10% — correct in 2021, but substantially wrong today. What type of AI error has occurred?",
+   opts:["Hallucination","Out of Date","Incoherence","Bias"],ans:1,
+   ex:"Out of Date: AI models have a training cutoff. Economic indicators may have changed substantially since training — with no indication in the output.",
+   aiQ:{q:"A lecturer considers using AI-generated case studies as primary teaching material in macroeconomics. What are the pedagogical risks?",body:"The core risk is <strong>temporal validity</strong>: training cutoffs mean content may be outdated without any signal. A subtler risk is <strong>false confidence</strong> — AI content reads authoritatively regardless of accuracy."}}
+];
+
+// SCENARIOS — added 'correctChoice' field:
+// correctChoice is the ID that represents the most accurate answer.
+// The system rewards it with full pts, but "answering correctly" means
+// picking the option that best matches the verdict.
+const SCENARIOS=[
+  {id:"A",
+   text:"In preparation for an online quiz, you upload course lecture slides and notes to an AI tool, ask it to generate sample questions, then use it to answer questions during the quiz itself.",
+   verdict:"not",          // behaviour classification
+   correctChoice:1,        // "Not Responsible" is the right answer
+   label:"Not Responsible",
+   behaviourTag:"Not Responsible", // shown as content label
+   numChoices:3,pts:{0:0,1:30,2:10},
+   reasons:[
+     {i:"–",col:"err",t:"Using AI to answer during the quiz bypasses the cognitive work the assessment is designed to promote."},
+     {i:"–",col:"err",t:"Uploading UQ lecture slides to third-party AI tools likely infringes copyright."},
+     {i:"–",col:"err",t:"Submitted work must represent your own knowledge and judgment."}
+   ],
+   aiQ:{q:"This involves two distinct AI uses: preparation (responsible) and live assessment (not responsible). How should assessment design distinguish between these?",body:"The distinction lies in <strong>where the cognitive work occurs</strong>. Using AI to generate practice stimuli is pedagogically sound. Using AI during assessment transfers performance to the AI."}},
+
+  {id:"B",
+   text:"You use AI to prepare for a final exam by uploading your own handwritten study notes and open-access materials, then asking the AI to generate practice case studies to test your understanding.",
+   verdict:"yes",
+   correctChoice:0,
+   label:"Responsible",
+   behaviourTag:"Responsible",
+   numChoices:3,pts:{0:30,1:0,2:10},
+   reasons:[
+     {i:"+",col:"ok",t:"AI generates a learning stimulus — you perform the cognitive work when engaging with the practice material."},
+     {i:"+",col:"ok",t:"You upload only your own notes and open-access materials. No copyright is infringed."},
+     {i:"△",col:"warn",t:"Caution: some platforms retain uploaded content for model training."}
+   ],
+   aiQ:{q:"When does AI-assisted study produce genuine retention versus shallow familiarity that degrades under pressure?",body:"Cognitive science identifies <strong>desirable difficulties</strong> as central to durable learning. AI study partners help only if students attempt answers before seeing AI feedback."}},
+
+  {id:"C",
+   text:"You use AI to summarise multiple market research reports, then incorporate key insights into a strategic proposal — citing the original reports throughout.",
+   verdict:"partial",
+   correctChoice:3,
+   label:"Potentially Responsible",
+   behaviourTag:"Potentially Responsible",
+   numChoices:4,pts:{0:10,1:0,2:10,3:30},
+   reasons:[
+     {i:"+",col:"ok",t:"You remain responsible for the writing — you evaluate the summary, apply your own analysis, and cite primary sources."},
+     {i:"△",col:"warn",t:"Risk: AI summaries can introduce errors or omit critical caveats."},
+     {i:"△",col:"warn",t:"Skill cost: routine AI summarisation can erode deep reading skills."}
+   ],
+   aiQ:{q:"As AI summarisation becomes standard, what is the long-term effect on professional decision quality?",body:"The systemic risk is <strong>epistemic compression</strong>: professionals relying on AI summaries of summaries lose access to the nuance embedded in primary sources."}},
+
+  {id:"D",
+   text:"You enter a tutorial assessment question into an AI tool, generate a response, then copy sections directly into your submission without any disclosure.",
+   verdict:"not",
+   correctChoice:1,
+   label:"Not Responsible",
+   behaviourTag:"Not Responsible",
+   numChoices:3,pts:{0:0,1:30,2:10},
+   reasons:[
+     {i:"–",col:"err",t:"Presenting AI output as your own work without disclosure is academically dishonest."},
+     {i:"–",col:"err",t:"You skip the thinking the task is designed to develop."},
+     {i:"–",col:"err",t:"You forfeit developing the professional judgment that makes you genuinely capable."}
+   ],
+   aiQ:{q:"Detection-based integrity is increasingly inadequate. What structural alternatives show the most promise?",body:"Promising alternatives operate at <strong>assessment design level</strong>: process documentation, oral components, localised tasks, iterative drafting."}},
+
+  {id:"E",
+   text:"For a consulting project, you input all client data into a public AI tool and ask it to generate strategic recommendations, then copy the output directly into your final submission.",
+   verdict:"not",
+   correctChoice:1,
+   label:"Not Responsible",
+   behaviourTag:"Not Responsible",
+   numChoices:3,pts:{0:0,1:30,2:10},
+   reasons:[
+     {i:"–",col:"err",t:"Privacy breach: uploading client data to public AI tools without an enterprise agreement is a serious confidentiality violation."},
+     {i:"–",col:"err",t:"Presenting unverified AI recommendations without your own analysis is a breach of professional conduct."},
+     {i:"–",col:"err",t:"Professional judgment means owning the outcome. No AI model can be held accountable."}
+   ],
+   aiQ:{q:"How should business schools prepare graduates for the tension between AI productivity expectations and confidentiality obligations?",body:"Three levels: (1) <strong>Technical literacy</strong> — enterprise vs public AI tools; (2) <strong>Ethical reasoning</strong> — identifying confidentiality and accountability risks; (3) <strong>Institutional advocacy</strong> — confidence to raise questions."}}
+];
+
+const POLL_CALLOUTS=[
+  "You came in as a heavy user. Today's framework gives you a structure to audit whether your practice is as rigorous as it is frequent.",
+  "Selective engagement is a sound professional instinct. Today's framework helps sharpen the criteria for when AI earns its place in your workflow.",
+  "Occasional use often means AI hasn't yet changed how you think. Today's framework moves you from tool-awareness to practice.",
+  "Caution is a legitimate starting point. Today's framework gives you a principled basis for engagement — on your terms, with clear criteria.",
+  "Not engaging is itself a professional decision. Today's framework lays out what responsible engagement looks like when you are ready."
+];
+
+const TAKEAWAYS=[
+  {n:"01",title:"AI is a probability engine, not a reasoner",body:"Every output is the statistically most probable next token — not a verified truth. Those most exposed treat AI output as authoritative without interrogating it."},
+  {n:"02",title:"Responsible use is a thinking discipline, not compliance",body:"Disclosure rules are the floor, not the ceiling. Responsible use means knowing where your judgment is irreplaceable."},
+  {n:"03",title:"Skill erosion is silent and cumulative",body:"Using AI to bypass difficult cognitive work feels efficient. The cost is invisible, delayed, and compound."},
+  {n:"04",title:"The human-AI boundary moves asymmetrically",body:"Computational tasks move toward AI faster than judgment and ethical reasoning. The question is which capabilities you are actively building."},
+  {n:"05",title:"UQBS is embedding this in how you learn",body:"The CAC Co-intelligence Framework is being built into some UQBS courses."}
+];
+
+const MAXSCORE=TERMS.length*10+ERRORS.length*20+SCENARIOS.reduce((s,sc)=>s+Math.max(...Object.values(sc.pts)),0);
+
+/* ── Icons ── */
+const ArrowLeft=({size=16,color="currentColor"})=>(
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <polyline points="10,3 5,8 10,13" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const ArrowRight=({size=16,color="currentColor"})=>(
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <polyline points="6,3 11,8 6,13" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconRefresh=()=>(
+  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <polyline points="1,4 1,10 7,10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M1 10C2.2 6.3 5.6 4 9.2 4c2.5 0 4.7 1.1 6.2 2.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+const IconBrain=()=>(
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 2C8.5 2 6 4.5 6 7c0 1.5.6 2.8 1.5 3.8C6.6 11.5 6 12.7 6 14c0 2.8 2.2 5 5 5h2c2.8 0 5-2.2 5-5 0-1.3-.6-2.5-1.5-3.2.9-1 1.5-2.3 1.5-3.8 0-2.5-2.5-5-6-5z" stroke={T.iceDark} strokeWidth="1.4" strokeLinecap="round"/>
+    <line x1="12" y1="2" x2="12" y2="19" stroke={T.iceDark} strokeWidth="1.4" strokeLinecap="round"/>
+  </svg>
+);
+// Checkmark for "you got it right"
+const IconCheck=({size=16,color="currentColor"})=>(
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <polyline points="3,8 6.5,12 13,4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+// X for "you got it wrong"
+const IconX=({size=16,color="currentColor"})=>(
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <line x1="4" y1="4" x2="12" y2="12" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+    <line x1="12" y1="4" x2="4" y2="12" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
+/* ── Verdict config — behaviour classification colours ── */
+const VERDICT_CFG={
+  yes:  {bg:T.okBg,  bdr:T.okBdr,  txt:T.ok,  label:'Responsible',          icon:'✓'},
+  not:  {bg:T.errBg, bdr:T.errBdr, txt:T.err, label:'Not Responsible',       icon:'✕'},
+  partial:{bg:T.warnBg,bdr:T.warnBdr,txt:T.warn,label:'Potentially Responsible',icon:'△'},
+};
+
+/* ── Nav primitives ── */
+const BtnBackSq=({onClick,light=false})=>(
+  <button className="btn-back-sq" onClick={onClick} type="button" aria-label="Go back"
+    style={light?{background:'rgba(255,255,255,.08)',borderRight:'1px solid rgba(255,255,255,.1)'}:{}}>
+    <ArrowLeft size={16} color={light?'rgba(255,255,255,.65)':T.muted}/>
+  </button>
+);
+const BtnFwd=({onClick,disabled,children,accent=false,ghost=false})=>{
+  const cls=`btn-fwd${accent?' btn-fwd--accent':''}${ghost?' btn-fwd--ghost':''}`;
+  return(
+    <button className={cls} onClick={onClick} disabled={disabled} type="button">
+      <span className="btn-fwd__label"
+        style={ghost?{display:'flex',alignItems:'center',gap:'.5rem',color:T.muted}:{}}>
+        {ghost&&<IconRefresh/>}{children}
+      </span>
+      <span className="btn-fwd__arrow">
+        <ArrowRight size={16} color={ghost?T.muted:'rgba(255,255,255,.75)'}/>
+      </span>
+    </button>
+  );
+};
+const NavRow=({onBack,onNext,nextLabel,nextDisabled=false,accent=false,ghost=false,light=false})=>{
+  if(!onBack){
+    return(
+      <div className="nav-btns nav-btns--solo" style={{border:`1px solid ${ghost?T.border:T.navy}`}}>
+        <BtnFwd onClick={onNext} disabled={nextDisabled} accent={accent} ghost={ghost}>{nextLabel}</BtnFwd>
+      </div>
+    );
+  }
+  return(
+    <div className="nav-btns" style={light?{border:'1px solid rgba(255,255,255,.15)'}:{}}>
+      <BtnBackSq onClick={onBack} light={light}/>
+      <BtnFwd onClick={onNext} disabled={nextDisabled} accent={accent} ghost={ghost}>{nextLabel}</BtnFwd>
+    </div>
+  );
+};
+
+/* ── Slide hook ── */
+const useSlide=()=>{
+  const[cls,setCls]=useState('');
+  const timerRef=useRef(null);
+  const trigger=useCallback((dir,cb)=>{
+    if(timerRef.current)clearTimeout(timerRef.current);
+    setCls(dir==='fwd'?'slide-out-fwd':'slide-out-back');
+    timerRef.current=setTimeout(()=>{
+      cb();
+      setCls(dir==='fwd'?'slide-in-fwd':'slide-in-back');
+      timerRef.current=setTimeout(()=>setCls(''),320);
+    },200);
+  },[]);
+  useEffect(()=>()=>{if(timerRef.current)clearTimeout(timerRef.current);},[]);
+  return{cls,trigger};
+};
+
+/* ── HUD ── */
+const HUD=({label,score})=>{
+  const prev=useRef(score);
+  const[bump,setBump]=useState(false);
+  useEffect(()=>{
+    if(score>prev.current){setBump(true);setTimeout(()=>setBump(false),400);}
+    prev.current=score;
+  },[score]);
+  return(
+    <nav className="hud" aria-label="Progress">
+      <div className="hud-inner">
+        <span className="hud-label">{label}</span>
+        <div className="hud-score-wrap">
+          <span className="hud-score-label">Score</span>
+          <span key={score} className={'hud-score-val'+(bump?' bump':'')}>{score}</span>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+const SegTrack=({total,cur,answers={},onJump})=>{
+  const col=(i)=>{
+    if(i===cur)return T.iceDark;
+    if(answers[i]===true)return T.ok;
+    if(answers[i]===false)return T.err;
+    return T.borderL;
+  };
+  return(
+    <div className="seg-track" role="progressbar" aria-valuenow={cur+1} aria-valuemax={total}>
+      {Array.from({length:total},(_,i)=>(
+        <div key={i} className="seg-node"
+          style={{background:col(i),opacity:i===cur?1:.55,cursor:onJump&&i!==cur?'pointer':'default'}}
+          onClick={()=>onJump&&i!==cur&&onJump(i)}
+          title={`Q${i+1}`}
+        />
+      ))}
+    </div>
+  );
+};
+
+const AIInsight=({data})=>(
+  <div className="ai-insight">
+    <span className="ai-insight-label"><IconBrain/> Depth Question for Educators</span>
+    <div className="ai-insight-q">{data.q}</div>
+    <div className="ai-insight-body" dangerouslySetInnerHTML={{__html:data.body}}/>
+  </div>
+);
+
+/* ── Venn ── */
+const Venn=()=>{
+  const r=82,overlap=54,cx1=r,cx2=r*2+r*2-overlap-r,cy=r+20;
+  const midX=(cx1+cx2)/2,svgW=r*2+r*2-overlap,svgH=cy+r+52;
+  return(
+    <svg viewBox={`0 0 ${svgW} ${svgH}`} fill="none" aria-hidden="true"
+      style={{width:'100%',maxWidth:'360px',display:'block'}}>
+      <defs><clipPath id="cL"><circle cx={cx1} cy={cy} r={r}/></clipPath></defs>
+      <circle cx={cx1} cy={cy} r={r} fill="rgba(78,140,181,.42)"/>
+      <circle cx={cx2} cy={cy} r={r} fill="rgba(0,180,206,.35)"/>
+      <circle cx={cx2} cy={cy} r={r} fill="rgba(37,94,136,.28)" clipPath="url(#cL)"/>
+      <circle cx={cx1} cy={cy} r={r} stroke="rgba(78,140,181,.55)" strokeWidth="1.5" fill="none"/>
+      <circle cx={cx2} cy={cy} r={r} stroke="rgba(0,180,206,.45)" strokeWidth="1.5" fill="none"/>
+      <text x={midX} y={cy-2} fontFamily="Sora,sans-serif" fontSize="10.5" fontWeight="600" fill="rgba(255,255,255,.9)" textAnchor="middle">Co-Intelligence</text>
+      <text x={cx1} y={cy+r+20} fontFamily="Sora,sans-serif" fontSize="13" fontWeight="700" fill="#fff" textAnchor="middle">HUMAN</text>
+      <text x={cx1} y={cy+r+36} fontFamily="Inter Tight,sans-serif" fontSize="10" fontWeight="400" fill="rgba(255,255,255,.55)" textAnchor="middle">Judgment · Accountability</text>
+      <text x={cx2} y={cy+r+20} fontFamily="Sora,sans-serif" fontSize="13" fontWeight="700" fill="#fff" textAnchor="middle">AI</text>
+      <text x={cx2} y={cy+r+36} fontFamily="Inter Tight,sans-serif" fontSize="10" fontWeight="400" fill="rgba(255,255,255,.55)" textAnchor="middle">Speed · Scale</text>
+    </svg>
+  );
+};
+
+/* ══════════════════════════════
+   SCENARIO RESULT PANEL
+   Two-layer feedback:
+   Layer 1 — answer correctness (green tick / red X)
+   Layer 2 — behaviour classification (verdict tag + reasons)
+══════════════════════════════ */
+const ScenarioResultPanel=({data,chosenId,earnedPts})=>{
+  const answeredCorrectly = chosenId === data.correctChoice;
+  const vc = VERDICT_CFG[data.verdict];
+
+  // Behaviour tag colours
+  const tagStyle={
+    not:    {bg:T.errBg,  border:`1px solid ${T.errBdr}`, color:T.err},
+    yes:    {bg:T.okBg,   border:`1px solid ${T.okBdr}`,  color:T.ok},
+    partial:{bg:T.warnBg, border:`1px solid ${T.warnBdr}`,color:T.warn},
+  }[data.verdict];
+
+  return(
+    <div className="sc-result-panel" style={{marginBottom:'.875rem'}}>
+
+      {/* ── Layer 1: Did you answer correctly? ── */}
+      <div className="sc-result-answer-bar"
+        style={{
+          background: answeredCorrectly ? T.okBg : T.errBg,
+          borderBottom: `1px solid ${answeredCorrectly ? T.okBdr : T.errBdr}`,
+        }}>
+        <div style={{display:'flex',alignItems:'center',gap:'.625rem'}}>
+          <span style={{
+            width:28,height:28,flexShrink:0,
+            background: answeredCorrectly ? T.ok : T.err,
+            display:'flex',alignItems:'center',justifyContent:'center',
+          }}>
+            {answeredCorrectly
+              ? <IconCheck size={15} color="#fff"/>
+              : <IconX size={13} color="#fff"/>
+            }
+          </span>
+          <span style={{
+            fontSize:'.9375rem',fontWeight:700,
+            color: answeredCorrectly ? T.ok : T.err,
+            fontFamily:T.display,letterSpacing:'-.01em',
+          }}>
+            {answeredCorrectly ? 'Correct.' : 'Not quite — the answer is: '+data.label+'.'}
+          </span>
+        </div>
+        <span style={{
+          fontSize:'9.5px',fontWeight:700,fontFamily:T.sans,
+          color:T.iceDark,background:T.iceLight,
+          padding:'.22rem .65rem',border:`1px solid ${T.iceBorder}`,
+          letterSpacing:'.1em',textTransform:'uppercase',flexShrink:0,
+        }}>+{earnedPts} pts</span>
+      </div>
+
+      {/* ── Layer 2: Behaviour classification ── */}
+      <div className="sc-verdict-strip" style={{background:'#fff'}}>
+        <span style={{
+          fontSize:'9px',fontWeight:600,fontFamily:T.sans,
+          color:T.muted,letterSpacing:'.1em',textTransform:'uppercase',
+          flexShrink:0,
+        }}>This behaviour is</span>
+        <span style={{
+          ...tagStyle,
+          fontSize:'9.5px',fontWeight:700,fontFamily:T.sans,
+          letterSpacing:'.08em',textTransform:'uppercase',
+          padding:'.25rem .65rem',flexShrink:0,
+        }}>
+          {vc.icon} {data.behaviourTag}
+        </span>
+      </div>
+
+      {/* ── Reasons ── */}
+      <div className="sc-reasons" style={{background:'#fff'}}>
+        {data.reasons.map((r,i)=>(
+          <div key={i} style={{
+            display:'flex',gap:'.75rem',
+            fontSize:'.875rem',color:T.body,lineHeight:1.65,
+          }}>
+            <span style={{
+              flexShrink:0,fontWeight:700,marginTop:'1px',
+              color: r.col==='ok'?T.ok : r.col==='err'?T.err : T.warn,
+            }}>{r.i}</span>
+            <span>{r.t}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════
+   SCENARIO CHOICE BUTTONS
+   After answering:
+   - correct choice → green highlight
+   - chosen (if wrong) → red highlight
+   - others → faded
+   Each button has a small verdict badge
+══════════════════════════════ */
+const ScChoiceButtons=({choices,chosen,correctChoice,disabled,onPick})=>{
+  const allDefs=[
+    {id:0,lbl:'Responsible',       glyph:'✓'},
+    {id:1,lbl:'Not Responsible',   glyph:'✕'},
+    {id:2,lbl:'Unsure',            glyph:'?'},
+    {id:3,lbl:'Potentially Responsible',glyph:'△'},
+  ];
+  const shown=choices===4?allDefs:allDefs.slice(0,3);
+
+  return(
+    <div className="sc-row" style={{flexWrap:choices>3?'wrap':'nowrap'}}>
+      {shown.map(c=>{
+        const isChosen  = chosen === c.id;
+        const isCorrect = c.id === correctChoice;
+        const isRevealed= chosen !== null;
+        const isDimmed  = isRevealed && !isChosen && !isCorrect;
+
+        // Border / bg logic
+        let borderColor=T.borderL, bgColor='#fff', textColor=T.body;
+        if(isRevealed){
+          if(isCorrect){
+            borderColor=T.okBdr; bgColor=T.okBg; textColor=T.ok;
+          } else if(isChosen&&!isCorrect){
+            borderColor=T.errBdr; bgColor=T.errBg; textColor=T.err;
+          }
+        }
+
+        return(
+          <button key={c.id} className="sc-btn" type="button"
+            style={{
+              border:`1px solid ${borderColor}`,
+              background:bgColor,
+              opacity:isDimmed?.18:1,
+              flex:choices>3?'1 1 calc(50% - .375rem)':'1',
+              transition:'all .18s ease',
+            }}
+            onClick={()=>!disabled&&onPick(c.id)}
+            disabled={disabled}>
+
+            {/* Glyph */}
+            <span style={{
+              fontSize:'1.375rem',fontWeight:800,lineHeight:1,
+              color:isRevealed?(isCorrect?T.ok:isChosen?T.err:T.faint):T.navyMuted,
+              transition:'color .18s ease',
+            }}>{c.glyph}</span>
+
+            {/* Label */}
+            <span style={{
+              fontSize:'.7rem',fontWeight:700,
+              letterSpacing:'.06em',textTransform:'uppercase',
+              textAlign:'center',lineHeight:1.3,
+              fontFamily:T.sans,
+              color:isRevealed?(isCorrect?T.ok:isChosen?T.err:T.faint):T.muted,
+              transition:'color .18s ease',
+            }}>{c.lbl}</span>
+
+            {/* Revealed state badges */}
+            {isRevealed&&isCorrect&&(
+              <span style={{
+                position:'absolute',top:6,right:6,
+                width:18,height:18,background:T.ok,
+                display:'flex',alignItems:'center',justifyContent:'center',
+              }}>
+                <IconCheck size={11} color="#fff"/>
+              </span>
+            )}
+            {isRevealed&&isChosen&&!isCorrect&&(
+              <span style={{
+                position:'absolute',top:6,right:6,
+                width:18,height:18,background:T.err,
+                display:'flex',alignItems:'center',justifyContent:'center',
+              }}>
+                <IconX size={10} color="#fff"/>
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ══════════════════════════════
+   QUESTION ROUND
+══════════════════════════════ */
+const QuestionRound=({questions,pts,onRoundComplete,onRoundBack})=>{
+  const[idx,setIdx]=useState(0);
+  const[answers,setAnswers]=useState({});
+  const[scores,setScores]=useState({});
+  const[sel,setSel]=useState(null);
+  const[shown,setShown]=useState(false);
+  const fbRef=useRef(null);
+  const{cls,trigger}=useSlide();
+  const L=['A','B','C','D'];
+
+  useEffect(()=>{
+    if(answers[idx]!==undefined){setSel(null);setShown(true);}
+    else{setSel(null);setShown(false);}
+  },[idx]);
+
+  const pick=(i)=>{
+    if(shown)return;
+    setSel(i);setShown(true);
+    const correct=i===questions[idx].ans;
+    const earned=correct?pts:0;
+    setAnswers(a=>({...a,[idx]:correct}));
+    setScores(s=>({...s,[idx]:earned}));
+    setTimeout(()=>fbRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+  };
+
+  const goTo=(nextIdx,dir)=>{
+    trigger(dir,()=>{setIdx(nextIdx);window.scrollTo({top:0,behavior:'smooth'});});
+  };
+
+  const goBack=()=>{
+    if(idx>0)goTo(idx-1,'back');
+    else{const t=Object.values(scores).reduce((a,b)=>a+b,0);onRoundBack(t);}
+  };
+  const goNext=()=>{
+    const isLast=idx===questions.length-1;
+    if(isLast){const t=Object.values(scores).reduce((a,b)=>a+b,0);onRoundComplete(t);}
+    else goTo(idx+1,'fwd');
+  };
+
+  const data=questions[idx];
+  const isLast=idx===questions.length-1;
+  const ok=answers[idx]===true;
+
+  const stFor=(i)=>{
+    if(!shown)return sel===i?'s':'i';
+    if(i===data.ans)return'c';
+    if(sel!==null&&i===sel&&sel!==data.ans)return'w';
+    return'd';
+  };
+
+  return(
+    <section style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
+      <SegTrack total={questions.length} cur={idx} answers={answers}
+        onJump={(i)=>{
+          const next=Object.keys(answers).length;
+          if(i<=next)goTo(i,i>idx?'fwd':'back');
+        }}/>
+      <div style={{display:'flex',alignItems:'center',gap:'.75rem',marginBottom:'1.375rem'}}>
+        <span className="body-sm" style={{fontWeight:600}}>Q{idx+1} of {questions.length}</span>
+        <span style={{fontSize:'9.5px',fontWeight:700,fontFamily:T.sans,padding:'.2rem .7rem',background:T.iceLight,border:`1px solid ${T.iceBorder}`,color:T.iceDark,letterSpacing:'.1em',textTransform:'uppercase'}}>+{pts} pts</span>
+        {shown&&(
+          <span style={{fontSize:'9.5px',fontWeight:700,fontFamily:T.sans,padding:'.2rem .7rem',background:ok?T.okBg:T.errBg,border:`1px solid ${ok?T.okBdr:T.errBdr}`,color:ok?T.ok:T.err,letterSpacing:'.06em',textTransform:'uppercase',animation:'hin2 .2s ease both'}}>
+            {ok?'Correct':'Incorrect'}
+          </span>
+        )}
+      </div>
+      <div className={`q-slide ${cls}`}>
+        <p style={{fontSize:'1.0625rem',lineHeight:1.65,color:T.head,marginBottom:'1.5rem',fontWeight:500,maxWidth:'52rem',fontFamily:T.display,letterSpacing:'-.01em'}}>{data.q}</p>
+        <div className="agrid" style={{marginBottom:'.875rem'}}>
+          {data.opts.map((opt,i)=>{
+            const s=stFor(i);
+            return(
+              <button key={i} className={`opt-btn state-${s}`} onClick={()=>pick(i)} disabled={shown} type="button">
+                <span className={`lbadge ${s==='i'?'':s}`}>{L[i]}</span>
+                <span>{opt}</span>
+              </button>
+            );
+          })}
+        </div>
+        {shown&&(
+          <div ref={fbRef}>
+            <div className={ok?'fb-ok':'fb-err'} style={{animation:'hin2 .25s ease both',marginBottom:'.875rem'}}>
+              <div className="fb-title" style={{color:ok?T.ok:T.err}}>{ok?'Correct.':'The answer is '+data.opts[data.ans]+'.'}</div>
+              <div style={{fontSize:'.875rem',color:T.body,lineHeight:1.65}}>{data.ex}</div>
+            </div>
+            {data.aiQ&&<AIInsight data={data.aiQ}/>}
+          </div>
+        )}
+      </div>
+      {shown&&<NavRow onBack={goBack} onNext={goNext} nextLabel={isLast?'Complete Round':'Next Question'}/>}
+      {!shown&&idx>0&&(
+        <div style={{marginTop:'1.5rem'}}>
+          <div className="nav-btns" style={{border:`1px solid ${T.border}`,width:'56px'}}><BtnBackSq onClick={goBack}/></div>
+        </div>
+      )}
+      {!shown&&idx===0&&(
+        <div style={{marginTop:'1.5rem'}}>
+          <div className="nav-btns" style={{border:`1px solid ${T.border}`,width:'56px'}}><BtnBackSq onClick={goBack}/></div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ══════════════════════════════
+   SCENARIO ROUND
+══════════════════════════════ */
+const ScenarioRound=({scenarios,onRoundComplete,onRoundBack})=>{
+  const[idx,setIdx]=useState(0);
+  const[choices,setChoices]=useState({});
+  const[earned,setEarned]=useState({});
+  const{cls,trigger}=useSlide();
+  const vRef=useRef(null);
+
+  const data=scenarios[idx];
+  const isLast=idx===scenarios.length-1;
+  const ch=choices[idx]??null;
+
+  const pick=(c)=>{
+    if(ch!==null)return;
+    const pts=data.pts[c];
+    setChoices(p=>({...p,[idx]:c}));
+    setEarned(p=>({...p,[idx]:pts}));
+    setTimeout(()=>vRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+  };
+
+  const goBack=()=>{
+    if(idx>0)trigger('back',()=>setIdx(i=>i-1));
+    else{const t=Object.values(earned).reduce((a,b)=>a+b,0);onRoundBack(t);}
+  };
+  const goNext=()=>{
+    if(isLast){const t=Object.values(earned).reduce((a,b)=>a+b,0);onRoundComplete(t);}
+    else trigger('fwd',()=>setIdx(i=>i+1));
+  };
+
+  const segAnswers={};
+  scenarios.forEach((_,i)=>{if(choices[i]!==undefined)segAnswers[i]=true;});
+
+  return(
+    <section style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
+      <SegTrack total={scenarios.length} cur={idx} answers={segAnswers}
+        onJump={(i)=>{
+          if(choices[i]!==undefined||i===Object.keys(choices).length)
+            trigger(i>idx?'fwd':'back',()=>setIdx(i));
+        }}/>
+
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'1.375rem'}}>
+        <div style={{fontSize:'9.5px',fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase',background:T.surface,border:`1px solid ${T.borderL}`,padding:'.35rem .8rem',color:T.navyMuted,fontFamily:T.sans}}>Case {data.id}</div>
+        <span className="body-sm" style={{fontWeight:600}}>{idx+1} / {scenarios.length}</span>
+      </div>
+
+      <div className={`q-slide ${cls}`}>
+        {/* Scenario text */}
+        <div style={{background:T.iceLight,border:`1px solid ${T.iceBorder}`,padding:'1.25rem 1.375rem',marginBottom:'1.5rem'}}>
+          <p style={{fontSize:'1rem',lineHeight:1.7,color:T.head,maxWidth:'52rem'}}>{data.text}</p>
+        </div>
+
+        <p className="body-sm" style={{fontWeight:700,letterSpacing:'.08em',textTransform:'uppercase',marginBottom:'.875rem'}}>
+          Is this a responsible use of AI?
+        </p>
+
+        {/* Choice buttons — smart state after reveal */}
+        <ScChoiceButtons
+          choices={data.numChoices}
+          chosen={ch}
+          correctChoice={data.correctChoice}
+          disabled={ch!==null}
+          onPick={pick}
+        />
+
+        {/* Result panel — two-layer feedback */}
+        {ch!==null&&(
+          <div ref={vRef}>
+            <ScenarioResultPanel
+              data={data}
+              chosenId={ch}
+              earnedPts={earned[idx]??0}
+            />
+            {data.aiQ&&<AIInsight data={data.aiQ}/>}
+          </div>
+        )}
+      </div>
+
+      {ch!==null&&<NavRow onBack={goBack} onNext={goNext} nextLabel={isLast?'See the Framework':'Next Case'}/>}
+      {ch===null&&(
+        <div style={{marginTop:'1.5rem'}}>
+          <div className="nav-btns" style={{border:`1px solid ${T.border}`,width:'56px'}}><BtnBackSq onClick={goBack}/></div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ══════════════════════════════
+   LANDING
+══════════════════════════════ */
+const Landing=({onStart})=>{
+  useEffect(()=>{
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.06});
+    document.querySelectorAll('.fup').forEach(el=>obs.observe(el));
+    return()=>obs.disconnect();
+  },[]);
+  const rounds=[
+    {num:'01',title:'Conceptual Foundations',sub:'Five questions · 10 pts each',total:'50 pts max',color:T.navy},
+    {num:'02',title:'Critical Evaluation',sub:'Three scenarios · 20 pts each',total:'60 pts max',color:T.iceDark},
+    {num:'03',title:'Professional Judgment',sub:'Five cases · up to 30 pts',total:'140 pts max',color:T.navyMuted}
+  ];
+  return(
+    <div>
+      <section className="hero">
+        <div className="hero-inner">
+          <div style={{flex:'1 1 260px',minWidth:0}}>
+            <div className="ha" style={{marginBottom:'.625rem'}}><span className="eyebrow eyebrow--on-dark">UQ Business School · AI Workshop · 2026</span></div>
+            <h1 className="ha2 d1 d1--hero" style={{marginBottom:'.875rem'}}>Responsible<br/>Use of AI</h1>
+            <p className="ha3" style={{fontSize:'.9375rem',fontWeight:400,color:'rgba(255,255,255,.58)',lineHeight:1.7,maxWidth:'30ch',marginBottom:0}}>A three-round challenge on AI literacy, error recognition, and professional judgment.</p>
+          </div>
+          <div className="ha4" style={{flex:'0 0 auto',display:'flex',justifyContent:'center'}}><Venn/></div>
+        </div>
+      </section>
+      <div style={{maxWidth:'64rem',margin:'0 auto',padding:'2.75rem 1.5rem 3.5rem'}}>
+        <div className="fup" style={{marginBottom:'2rem'}}>
+          <div className="strip">Three Rounds</div>
+          <div style={{border:`1px solid ${T.borderL}`}}>
+            {rounds.map((r,i)=>(
+              <div key={i} className="round-item">
+                <div className="round-num" style={{background:r.color}}>{r.num}</div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:'.9375rem',fontWeight:700,color:T.head,marginBottom:'.15rem',fontFamily:T.display,letterSpacing:'-.01em'}}>{r.title}</div>
+                  <div className="body-sm">{r.sub}</div>
+                </div>
+                <div style={{fontSize:'9.5px',fontWeight:600,color:T.faint,letterSpacing:'.06em',whiteSpace:'nowrap',textTransform:'uppercase',flexShrink:0,fontFamily:T.sans}}>{r.total}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="fup meta-strip">
+          {[{v:String(MAXSCORE),l:'Points Total'},{v:'~14',l:'Minutes'},{v:'2026',l:'Session'}].map((m,i)=>(
+            <div key={i} className="meta-cell"><span className="meta-val">{m.v}</span><span className="meta-lbl">{m.l}</span></div>
+          ))}
+        </div>
+        <div className="fup"><NavRow onNext={onStart} nextLabel="Begin Challenge"/></div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════
+   POLL
+══════════════════════════════ */
+const Poll=({onNext,onBack})=>{
+  const[sel,setSel]=useState(null);
+  const opts=["AI is fully embedded in how I work day-to-day","I engage AI when I need a second analytical perspective","I use it occasionally for specific tasks","I am cautious and keep AI at arm's length","I am largely not engaging with AI at this stage"];
+  return(
+    <section style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
+      <div className="strip">Orientation · Unscored</div>
+      <h2 className="d2">How are you currently engaging with AI?</h2>
+      <p className="body-lg" style={{marginBottom:'1.75rem',maxWidth:'52ch'}}>No right or wrong answer. Your response will personalise your results.</p>
+      <div style={{display:'flex',flexDirection:'column',gap:'.5rem',marginBottom:'1.25rem'}}>
+        {opts.map((o,i)=>(
+          <button key={i} className={`poll-btn${sel===i?' active':''}`} onClick={()=>setSel(i)} type="button">
+            <span style={{width:24,height:24,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',background:sel===i?T.iceDark:'transparent',border:`1px solid ${sel===i?T.iceDark:T.border}`,fontSize:'10px',fontWeight:700,color:sel===i?'#fff':T.faint,transition:'all .12s ease',fontFamily:T.sans}}>{String.fromCharCode(65+i)}</span>
+            <span style={{fontSize:'.9rem',lineHeight:1.65}}>{o}</span>
+          </button>
+        ))}
+      </div>
+      {sel!==null&&(<div className="poll-callout"><span className="poll-callout-label">Your starting point</span><div className="poll-callout-text">{POLL_CALLOUTS[sel]}</div></div>)}
+      <NavRow onBack={onBack} onNext={()=>sel!==null&&onNext(sel)} nextLabel="Begin Round 1" nextDisabled={sel===null}/>
+    </section>
+  );
+};
+
+/* ══════════════════════════════
+   CAC
+══════════════════════════════ */
+const CAC=({onNext,onBack})=>{
+  const steps=[
+    {ltr:'C¹',col:T.navy,colBg:T.surface,colBdr:T.borderL,h:'Critical Thinking — Before AI',b:'Forming your own position before AI engagement. Your initial instinct before selecting an answer was C¹.'},
+    {ltr:'A',col:T.iceDark,colBg:T.iceLight,colBdr:T.iceBorder,h:'AI Engagement',b:'Encountering and evaluating AI-generated content. Each case placed you inside an AI interaction.'},
+    {ltr:'C²',col:T.ok,colBg:T.okBg,colBdr:T.okBdr,h:'Critical Reflection — After AI',b:'Evaluating AI output against evidence and judgment. The verdict you received was C².'}
+  ];
+  return(
+    <section style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
+      <div className="strip">The Framework</div>
+      <h2 className="d2">You just practised this.</h2>
+      <p className="body-lg" style={{marginBottom:'1.75rem',maxWidth:'52ch'}}>Every decision in Round 3 followed a three-step pattern. It already has a name — and it is being built into how UQBS designs assessments.</p>
+      {steps.map((s,i)=>(
+        <div key={i} className="cac-block" style={{background:s.colBg,borderColor:s.colBdr}}>
+          <div style={{width:42,height:42,flexShrink:0,background:s.col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',fontWeight:700,color:'#fff',fontFamily:T.display,letterSpacing:'-.01em'}}>{s.ltr}</div>
+          <div>
+            <div style={{fontWeight:700,fontSize:'.9375rem',color:T.head,marginBottom:'.35rem',fontFamily:T.display,letterSpacing:'-.01em'}}>{s.h}</div>
+            <div style={{fontSize:'.875rem',color:T.navyMuted,lineHeight:1.65}}>{s.b}</div>
+          </div>
+        </div>
+      ))}
+      <div style={{background:T.iceLight,border:`1px solid ${T.iceBorder}`,padding:'1.25rem 1.375rem',margin:'1rem 0 1.75rem'}}>
+        <p style={{fontSize:'.9rem',color:T.body,lineHeight:1.65}}><strong style={{color:T.iceDark,fontFamily:T.display,letterSpacing:'-.01em'}}>This is the CAC Co-intelligence Framework</strong> — the backbone of AI-integrated assessment redesign across UQBS. Already embedded in BISM1201.</p>
+      </div>
+      <NavRow onBack={onBack} onNext={onNext} nextLabel="View My Results"/>
+    </section>
+  );
+};
+
+/* ══════════════════════════════
+   RESULTS
+══════════════════════════════ */
+const Results=({score,bd,pollSel,onRestart})=>{
+  const pct=Math.round((score/MAXSCORE)*100);
+  const C=2*Math.PI*52;
+  const[asc,setAsc]=useState(0);
+  const arcRef=useRef(null);
+  const radarRef=useRef(null);
+  const lvl=pct<30?{n:'Foundational',d:'Each challenge builds the critical habit.'}:pct<55?{n:'Emerging',d:'Developing solid instincts around AI responsibility.'}:pct<78?{n:'Proficient',d:'Strong AI literacy. You read the landscape clearly.'}:{n:'Expert',d:'You think like a responsible AI practitioner.'};
+  const dims=[
+    {label:'Foundations',pct:bd.tm>0?Math.round(bd.t/bd.tm*100):0},
+    {label:'Evaluation',pct:bd.em>0?Math.round(bd.e/bd.em*100):0},
+    {label:'Judgment',pct:bd.scm>0?Math.round(bd.sc/bd.scm*100):0},
+  ];
+  useEffect(()=>{
+    const step=Math.max(1,Math.ceil(score/55));let n=0;
+    const t=setInterval(()=>{n=Math.min(n+step,score);setAsc(n);if(n>=score)clearInterval(t);},22);
+    setTimeout(()=>{if(arcRef.current)arcRef.current.style.strokeDashoffset=String(C*(1-pct/100));},180);
+    setTimeout(()=>{
+      if(!radarRef.current)return;
+      new Chart(radarRef.current.getContext('2d'),{type:'radar',data:{labels:['Foundations','Evaluation','Judgment'],datasets:[{data:dims.map(d=>d.pct),backgroundColor:'rgba(37,94,136,.10)',borderColor:T.iceDark,borderWidth:2,pointBackgroundColor:T.iceDark,pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:true,layout:{padding:{top:40,bottom:40,left:50,right:50}},scales:{r:{beginAtZero:true,max:100,ticks:{stepSize:25,font:{family:'Inter Tight',size:10},backdropColor:'transparent',color:T.faint},grid:{color:T.borderL},angleLines:{color:T.borderL},pointLabels:{font:{family:'Sora',size:12,weight:'600'},color:T.head,padding:20}}},plugins:{legend:{display:false}}}});
+    },300);
+    return()=>clearInterval(t);
+  },[]);
+  useEffect(()=>{
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.06});
+    document.querySelectorAll('.fup').forEach(el=>obs.observe(el));
+    return()=>obs.disconnect();
+  },[]);
+
+  const pollLabels=["a heavy user","selective in your AI engagement","an occasional user","cautious about AI","someone not yet engaging with AI"];
+  const closingNote=pollSel!==null?`You came in as ${pollLabels[pollSel]} and scored ${pct}%. ${pct>=78?'Your practice is as rigorous as it is confident.':pct>=55?'Solid judgment. The depth questions point to where your practice can deepen.':pct>=30?'There is a productive gap between your engagement and the standard this framework demands. That gap is the curriculum.':'The gap between where you are and where professional AI practice sits is the space this framework closes.'}`:null;
+
+  const recs=[];
+  if(dims[0].pct<50)recs.push({col:T.err,label:'Conceptual Foundations: needs attention',body:'Revisit the distinction between AI, ML, DL, and GenAI.'});
+  else if(dims[0].pct<75)recs.push({col:T.warn,label:'Conceptual Foundations: developing',body:'You have a working knowledge but some gaps remain.'});
+  else recs.push({col:T.ok,label:'Conceptual Foundations: strong',body:"You demonstrate clear understanding of AI's conceptual landscape."});
+  if(dims[1].pct<50)recs.push({col:T.err,label:'Critical Evaluation: needs attention',body:'Practice identifying AI error types — hallucination, bias, and temporal validity.'});
+  else if(dims[1].pct<75)recs.push({col:T.warn,label:'Critical Evaluation: developing',body:'You can spot some errors but may miss subtler ones.'});
+  else recs.push({col:T.ok,label:'Critical Evaluation: strong',body:'You identify AI failures reliably — a critical skill for professional practice.'});
+  if(dims[2].pct<50)recs.push({col:T.err,label:'Professional Judgment: needs attention',body:'Revisit the scenarios with the CAC Framework as a lens.'});
+  else if(dims[2].pct<75)recs.push({col:T.warn,label:'Professional Judgment: developing',body:'You apply judgment well in clear cases but may hesitate in nuanced ones.'});
+  else recs.push({col:T.ok,label:'Professional Judgment: strong',body:'You navigate ethical complexity with confidence.'});
+
+  return(
+    <div style={{padding:'2.75rem 1.5rem 3.5rem',maxWidth:'64rem',margin:'0 auto'}}>
+      <div className="strip">Results</div>
+      <h2 className="d2" style={{marginBottom:'1.5rem'}}>AI Readiness Assessment</h2>
+      {closingNote&&(<div className="poll-callout fup" style={{marginBottom:'1.5rem'}}><span className="poll-callout-label">Your personalised debrief</span><div className="poll-callout-text">{closingNote}</div></div>)}
+      <div className="result-top">
+        <div className="result-arc-col">
+          <div style={{position:'relative',width:120,height:120}}>
+            <svg width="120" height="120" viewBox="0 0 120 120" style={{transform:'rotate(-90deg)'}} aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke={T.surface} strokeWidth="5"/>
+              <circle ref={arcRef} cx="60" cy="60" r="52" fill="none" stroke={T.iceDark} strokeWidth="5" strokeDasharray={C} strokeDashoffset={C} strokeLinecap="square" style={{transition:'stroke-dashoffset 1.5s cubic-bezier(.25,.46,.45,.94)'}}/>
+            </svg>
+            <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+              <span style={{fontFamily:T.display,fontSize:'1.75rem',fontWeight:800,color:T.iceDark,lineHeight:1,fontVariantNumeric:'tabular-nums',letterSpacing:'-.03em'}}>{asc}</span>
+              <span style={{fontSize:'.7rem',fontWeight:500,color:T.faint,marginTop:'.2rem'}}>/ {MAXSCORE}</span>
+            </div>
+          </div>
+        </div>
+        <div className="result-level-col">
+          <div className="eyebrow eyebrow--muted">Readiness Level</div>
+          <div style={{fontFamily:T.display,fontSize:'clamp(1.375rem,4vw,1.875rem)',fontWeight:800,color:T.head,lineHeight:1.05,letterSpacing:'-.025em'}}>{lvl.n}</div>
+          <div style={{fontSize:'.8125rem',color:T.muted,lineHeight:1.65}}>{lvl.d}</div>
+          <div style={{marginTop:'.625rem'}}>
+            <div style={{height:2,background:T.borderL,width:'100%'}}><div style={{height:2,background:T.iceDark,transition:'width 1.2s .25s ease',width:`${pct}%`}}/></div>
+            <div style={{fontSize:'10px',fontWeight:600,color:T.faint,marginTop:'.35rem',fontVariantNumeric:'tabular-nums'}}>{pct}%</div>
+          </div>
+        </div>
+      </div>
+      <div className="fup radar-section">
+        <div className="eyebrow eyebrow--muted" style={{marginBottom:'1rem'}}>Performance by Dimension</div>
+        <div className="radar-canvas-wrap"><canvas ref={radarRef}></canvas></div>
+        <div style={{paddingTop:'.875rem',borderTop:`1px solid ${T.borderL}`,marginBottom:'.75rem'}}><div className="eyebrow eyebrow--muted">Recommendations</div></div>
+        {recs.map((r,i)=>(<div key={i} className="rec-item"><div className="rec-dot" style={{background:r.col}}></div><div><div className="rec-label">{r.label}</div><div className="rec-body">{r.body}</div></div></div>))}
+      </div>
+      <div className="fup" style={{background:'#fff',border:`1px solid ${T.borderL}`,marginBottom:'2rem'}}>
+        <div style={{fontSize:'9px',fontWeight:600,letterSpacing:'.14em',textTransform:'uppercase',color:T.muted,fontFamily:T.sans,background:T.surface,borderBottom:`1px solid ${T.borderL}`,padding:'.5rem 1.25rem'}}>Score Breakdown</div>
+        <div style={{padding:'0 1.25rem'}}>
+          {[{lbl:'Round 1 · Conceptual Foundations',s:bd.t,m:bd.tm},{lbl:'Round 2 · Critical Evaluation',s:bd.e,m:bd.em},{lbl:'Round 3 · Professional Judgment',s:bd.sc,m:bd.scm}].map((r,i)=>(
+            <div key={i} className="bd-row">
+              <span style={{fontSize:'.9rem',color:T.body}}>{r.lbl}</span>
+              <span style={{fontSize:'.9375rem',fontWeight:700,fontFamily:T.display,color:T.iceDark,fontVariantNumeric:'tabular-nums',letterSpacing:'-.02em'}}>{r.s}<span style={{color:T.faint,fontWeight:400}}> / {r.m}</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="fup" style={{marginBottom:'2rem'}}>
+        <div className="strip">Extended Reflection</div>
+        <div style={{border:`1px solid ${T.borderL}`,padding:'0 1.25rem'}}>
+          {TAKEAWAYS.map(t=>(
+            <div key={t.n} className="takeaway-item">
+              <div style={{width:32,height:32,flexShrink:0,background:'#fff',border:`1px solid ${T.iceBorder}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:700,color:T.ice,letterSpacing:'.04em',marginTop:'2px',fontVariantNumeric:'tabular-nums',fontFamily:T.sans}}>{t.n}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:700,fontSize:'.9375rem',color:T.head,marginBottom:'.5rem',lineHeight:1.3,fontFamily:T.display,letterSpacing:'-.01em'}}>{t.title}</div>
+                <div style={{fontSize:'.875rem',fontWeight:400,color:T.body,lineHeight:1.65}}>{t.body}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="fup" style={{marginBottom:'.75rem'}}><NavRow onNext={onRestart} nextLabel="Try Again" ghost={true}/></div>
+      <div style={{fontSize:'9.5px',fontWeight:600,color:T.faint,letterSpacing:'.1em',textAlign:'center',paddingBottom:'1.5rem',textTransform:'uppercase',fontFamily:T.sans}}>UQ Business School · AI Workshop · 2026</div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════
+   ROUND TRANSITION
+══════════════════════════════ */
+const RoundTransition=({round,title,pts,desc,btnLabel,onNext,onBack,accent=false})=>{
+  const{cls,trigger}=useSlide();
+  const go=()=>trigger('fwd',onNext);
+  const back=()=>trigger('back',onBack);
+  return(
+    <div className="section-deep" style={{minHeight:'calc(100svh - 48px)',display:'flex',alignItems:'center'}}>
+      <div style={{maxWidth:'64rem',margin:'0 auto',padding:'4rem 1.5rem',position:'relative',width:'100%',zIndex:1}}>
+        <div className={`q-slide ${cls}`}>
+          <div className="ha eyebrow eyebrow--on-dark" style={{marginBottom:'1rem'}}>{round}</div>
+          <h2 className="ha2" style={{fontFamily:T.display,fontSize:'clamp(2rem,5.5vw,3rem)',fontWeight:800,color:'#fff',lineHeight:1.08,letterSpacing:'-.03em',marginBottom:'1rem'}}>{title}</h2>
+          <p className="ha3" style={{fontSize:'.9375rem',fontWeight:400,color:'rgba(255,255,255,.48)',lineHeight:1.7,marginBottom:'2rem',maxWidth:'34ch'}}>{desc}</p>
+          <div className="ha4" style={{display:'inline-flex',alignItems:'center',gap:'.875rem',marginBottom:'2rem'}}>
+            <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',padding:'.45rem 1rem'}}>
+              <span style={{fontSize:'9.5px',fontWeight:600,fontFamily:T.sans,color:'rgba(255,255,255,.35)',letterSpacing:'.1em',textTransform:'uppercase'}}>{pts}</span>
+            </div>
+          </div>
+          <div className="ha4" style={{maxWidth:'420px'}}>
+            <NavRow onBack={back} onNext={go} nextLabel={btnLabel} accent={accent} light={true}/>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════
+   APP
+══════════════════════════════ */
+const init=()=>({phase:'landing',score:0,tTotal:0,eTotal:0,scTotal:0,pollSel:null});
+
+const App=()=>{
+  const[st,setSt]=useState(init());
+
+  useEffect(()=>{
+    const pm={landing:0,poll:4,r1trans:8,terms:20,r2trans:42,errors:58,r3trans:66,scenarios:80,cac:92,results:100};
+    const bar=document.getElementById('pb');
+    if(bar)bar.style.width=(pm[st.phase]||0)+'%';
+    window.scrollTo({top:0,behavior:'smooth'});
+  },[st.phase]);
+
+  const hudLabels={
+    landing:'UQ Business School · AI Workshop',
+    poll:'Orientation',r1trans:'Round 1 · Foundations',terms:'Round 1 · Foundations',
+    r2trans:'Round 2 · Evaluation',errors:'Round 2 · Evaluation',
+    r3trans:'Round 3 · Judgment',scenarios:'Round 3 · Judgment',
+    cac:'CAC Framework',results:'Results',
+  };
+
+  const render=()=>{
+    switch(st.phase){
+      case'landing':return<Landing onStart={()=>setSt(s=>({...s,phase:'poll'}))}/>;
+      case'poll':return<Poll onNext={(sel)=>setSt(s=>({...s,phase:'r1trans',pollSel:sel}))} onBack={()=>setSt(s=>({...s,phase:'landing'}))}/>;
+      case'r1trans':return<RoundTransition round="Round 01 / 03" title="Conceptual Foundations" pts="10 pts per question · 50 pts max" desc="Which AI term matches each definition? Five questions on the conceptual landscape." btnLabel="Begin Round 1" onNext={()=>setSt(s=>({...s,phase:'terms'}))} onBack={()=>setSt(s=>({...s,phase:'poll'}))}/>;
+      case'terms':return<QuestionRound questions={TERMS} pts={10} onRoundComplete={(t)=>setSt(s=>({...s,phase:'r2trans',score:s.score+t,tTotal:t}))} onRoundBack={(t)=>setSt(s=>({...s,phase:'r1trans',score:Math.max(0,s.score-t),tTotal:0}))}/>;
+      case'r2trans':return<RoundTransition round="Round 02 / 03" title="Critical Evaluation" pts="20 pts per question · 60 pts max" desc="Three real-world scenarios. Identify the type of AI error being demonstrated." btnLabel="Begin Round 2" onNext={()=>setSt(s=>({...s,phase:'errors'}))} onBack={()=>setSt(s=>({...s,phase:'r1trans',score:Math.max(0,s.score-s.tTotal),tTotal:0}))}/>;
+      case'errors':return<QuestionRound questions={ERRORS} pts={20} onRoundComplete={(t)=>setSt(s=>({...s,phase:'r3trans',score:s.score+t,eTotal:t}))} onRoundBack={(t)=>setSt(s=>({...s,phase:'r2trans',score:Math.max(0,s.score-t),eTotal:0}))}/>;
+      case'r3trans':return<RoundTransition round="Round 03 / 03" title="Professional Judgment" pts="Up to 30 pts per case · 140 pts max" desc="Five workplace scenarios. Judge whether each represents responsible AI practice." btnLabel="Begin Round 3" accent={true} onNext={()=>setSt(s=>({...s,phase:'scenarios'}))} onBack={()=>setSt(s=>({...s,phase:'r2trans',score:Math.max(0,s.score-s.eTotal),eTotal:0}))}/>;
+      case'scenarios':return<ScenarioRound scenarios={SCENARIOS} onRoundComplete={(t)=>setSt(s=>({...s,phase:'cac',score:s.score+t,scTotal:t}))} onRoundBack={(t)=>setSt(s=>({...s,phase:'r3trans',score:Math.max(0,s.score-t),scTotal:0}))}/>;
+      case'cac':return<CAC onNext={()=>setSt(s=>({...s,phase:'results'}))} onBack={()=>setSt(s=>({...s,phase:'scenarios',score:Math.max(0,s.score-s.scTotal),scTotal:0}))}/>;
+      case'results':return<Results score={st.score} pollSel={st.pollSel} bd={{t:st.tTotal,e:st.eTotal,sc:st.scTotal,tm:TERMS.length*10,em:ERRORS.length*20,scm:SCENARIOS.reduce((a,sc)=>a+Math.max(...Object.values(sc.pts)),0)}} onRestart={()=>setSt(init())}/>;
+      default:return null;
+    }
+  };
+
+  return(
+    <div style={{minHeight:'100vh'}}>
+      <HUD label={hudLabels[st.phase]||''} score={st.score}/>
+      <main>{render()}</main>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
