@@ -3068,6 +3068,15 @@
                                 padding: "2.75rem 1.5rem 3.5rem",
                             }}
                         >
+                          <div className="fup" style={{ marginBottom: "2rem", padding: "1rem 1.25rem", background: T.surface, border: `1px solid ${T.borderL}` }}>
+                              <div style={{ fontSize: "9.5px", fontWeight: 600, letterSpacing: ".14em", textTransform: "uppercase", color: T.muted, marginBottom: ".5rem", fontFamily: T.sans }}>
+                                  Frameworks & Attribution
+                              </div>
+                              <div style={{ fontSize: ".8125rem", color: T.body, lineHeight: 1.65 }}>
+                                  This module draws on the <strong>ELSI framework</strong> developed by <strong>Dr Caitlin Curtis</strong> for teaching about AI in BSAN7210 (UQ Business School, 2021), and the <strong>CAC Co-intelligence framework</strong> developed by <strong>Associate Professor Sasha Nikolic</strong>. Both frameworks are adapted here with attribution; underlying concepts remain the intellectual property of their originators.
+                              </div>
+                          </div>
+
                             <div
                                 className="fup"
                                 style={{ marginBottom: "2rem" }}
@@ -3315,11 +3324,8 @@
                             you evaluate AI's impact on the world. Together,
                             they form a complete responsible AI practice.
                         </p>
-                        <div
-                            className="eyebrow eyebrow--muted"
-                            style={{ marginBottom: "1rem" }}
-                        >
-                            Framework 1 — CAC Co-Intelligence
+                        <div className="eyebrow eyebrow--muted" style={{ marginBottom: "1rem" }}>
+                            Framework 1 — CAC Co-Intelligence <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: "0", color: T.faint }}>· A/Prof Sasha Nikolic</span>
                         </div>
                         <p className="body-sm" style={{ marginBottom: "1rem" }}>
                             Every decision in Rounds 1–3 followed this pattern:
@@ -3377,16 +3383,10 @@
                             </div>
                         ))}
                         <div style={{ height: "2rem" }} />
-                        <div
-                            className="eyebrow"
-                            style={{
-                                marginBottom: "1rem",
-                                color: T.purpleDark,
-                            }}
-                        >
-                            Framework 2 — ELSI (Ethical, Legal & Social
-                            Implications)
+                        <div className="eyebrow" style={{ marginBottom: "1rem", color: T.purpleDark }}>
+                            Framework 2 — ELSI (Ethical, Legal & Social Implications) <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: "0", color: T.faint }}>· Dr Caitlin Curtis, BSAN7210, 2021</span>
                         </div>
+
                         <p className="body-sm" style={{ marginBottom: "1rem" }}>
                             Round 4 required you to evaluate AI deployment
                             through all three ELSI dimensions simultaneously:
@@ -4016,6 +4016,11 @@
                                 ghost={true}
                             />
                         </div>
+                        <div style={{ fontSize: "11px", color: T.muted, lineHeight: 1.6, textAlign: "center", padding: "1rem 1.5rem", borderTop: `1px solid ${T.borderL}`, marginTop: "1rem" }}>
+                            <strong style={{ color: T.body }}>Frameworks acknowledged.</strong> The ELSI framework applied in Round 4 was developed by Dr Caitlin Curtis for teaching about AI in BSAN7210 (UQ Business School, 2021). The CAC Co-intelligence framework was developed by Associate Professor Sasha Nikolic. This module adapts both with attribution; underlying intellectual property belongs to their originators.
+                        </div>
+
+                        
                         <div
                             style={{
                                 fontSize: "9.5px",
